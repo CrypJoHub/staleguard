@@ -1,20 +1,26 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>StaleGuard — Is that token fact still true?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0f14;--card:#141b24;--ink:#e8eef4;--mut:#93a4b5;--acc:#ffb020;--bad:#ff5a5a;--good:#3ddc84;--line:#263241}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-.wrap{max-width:980px;margin:auto;padding:28px 18px 60px}h1{font-size:42px;margin:8px 0}h1 span{color:var(--acc)}
-.sub{color:var(--mut);max-width:680px;line-height:1.55}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
-label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}input,select{width:100%;padding:12px;margin:6px 0 14px;background:#0e141c;color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:16px}
+:root{--bg:#0b0f14;--card:#141b24;--ink:#e8eef4;--mut:#93a4b5;--acc:#ffb020;--bad:#ff5a5a;--good:#3ddc84;--line:#263241;--sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;font-family:var(--sans)}
+html,body,input,select,textarea,button,code,kbd,samp,pre,table,th,td,label,small{font-family:var(--sans)}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.wrap{max-width:980px;margin:auto;padding:28px 18px 60px}h1{font-size:42px;line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:8px 0}h1 span{color:var(--acc)}
+h2{font-size:22px;line-height:1.25;letter-spacing:-.01em}h3{font-size:17px}
+.sub{color:var(--mut);max-width:680px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}input,select{width:100%;padding:12px;margin:6px 0 14px;background:#0e141c;color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:16px;line-height:1.4}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:32px}}
-button{background:var(--acc);border:0;padding:13px 20px;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px}
-.answer{font-size:26px;font-weight:800;margin:6px 0}.warn{border-left:4px solid var(--bad);padding:10px 14px;background:#2a1518;border-radius:8px}
+button{background:var(--acc);border:0;padding:13px 20px;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px;line-height:1.4}
+.answer{font-size:26px;line-height:1.25;letter-spacing:-.01em;font-weight:800;margin:6px 0}.warn{border-left:4px solid var(--bad);padding:10px 14px;background:#2a1518;border-radius:8px}
 .ok{border-left:4px solid var(--good);padding:10px 14px;background:#12241a;border-radius:8px}
 .tl{border-left:2px solid var(--line);margin-left:8px;padding-left:18px}.tl div{margin:14px 0;position:relative}
 .tl div:before{content:"";position:absolute;left:-24px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
 .tl .superseded{opacity:.55}.tl .superseded b{text-decoration:line-through}
-table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
-small,.mut{color:var(--mut)}a{color:var(--acc)} .pill{display:inline-block;padding:3px 10px;border:1px solid var(--line);border-radius:99px;margin:2px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+code{font-size:.95em;font-weight:600;color:var(--ink)}
+small,.mut{color:var(--mut)}a{color:var(--acc)} .pill{display:inline-block;padding:3px 10px;border:1px solid var(--line);border-radius:99px;margin:2px;cursor:pointer;font-size:14px}
 </style></head><body><div class="wrap">
 <small>HYDRADB PROVE IT · SELFGRAPH SUPERSEDE DEMO</small>
 <h1>Stale<span>Guard</span></h1>
