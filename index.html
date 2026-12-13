@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StaleGuard — Is that token fact still true?</title>
+<style>
+:root{--bg:#0b0f14;--card:#141b24;--ink:#e8eef4;--mut:#93a4b5;--acc:#ffb020;--bad:#ff5a5a;--good:#3ddc84;--line:#263241}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:980px;margin:auto;padding:28px 18px 60px}h1{font-size:42px;margin:8px 0}h1 span{color:var(--acc)}
+.sub{color:var(--mut);max-width:680px;line-height:1.55}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}input,select{width:100%;padding:12px;margin:6px 0 14px;background:#0e141c;color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:32px}}
+button{background:var(--acc);border:0;padding:13px 20px;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px}
+.answer{font-size:26px;font-weight:800;margin:6px 0}.warn{border-left:4px solid var(--bad);padding:10px 14px;background:#2a1518;border-radius:8px}
+.ok{border-left:4px solid var(--good);padding:10px 14px;background:#12241a;border-radius:8px}
+.tl{border-left:2px solid var(--line);margin-left:8px;padding-left:18px}.tl div{margin:14px 0;position:relative}
+.tl div:before{content:"";position:absolute;left:-24px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl .superseded{opacity:.55}.tl .superseded b{text-decoration:line-through}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+small,.mut{color:var(--mut)}a{color:var(--acc)} .pill{display:inline-block;padding:3px 10px;border:1px solid var(--line);border-radius:99px;margin:2px;cursor:pointer}
+</style></head><body><div class="wrap">
+<small>HYDRADB PROVE IT · SELFGRAPH SUPERSEDE DEMO</small>
+<h1>Stale<span>Guard</span></h1>
+<p class="sub">Vector RAG retrieves passages that <em>look</em> right — even after the fact changed. StaleGuard stores facts as versioned relations with <b>event_time</b> and <b>supersede</b> semantics: ask what is true <b>now</b>, or what was true <b>as of</b> any date, and get a warning when an answer you are holding has been superseded. Built for token-safety work, where “safe in November, rugged in December” is the whole game.</p>
+
+<div class="card">
+<div class="grid"><div><label>Entity</label><input id="q" list="ents" value="FTX exchange" placeholder="Search 63 entities…"><datalist id="ents"></datalist></div>
+<div><label>As-of date</label><input id="date" type="date" value="2022-06-01"></div></div>
+<div id="quick"></div><br><button onclick="run()">Check fact</button>
+<div id="out"></div>
+</div>
+
+<div class="card"><h2>Add a fact — watch it supersede</h2>
+<p class="mut">Try it live: add a new status for any entity. The old value is not deleted — it becomes history, queryable as-of its date.</p>
+<div class="grid"><div><label>Entity</label><input id="nEnt" value="Example Token (EXM)"></div>
+<div><label>New value</label><input id="nVal" value="Liquidity unlocked — high risk"></div></div>
+<div class="grid"><div><label>Relation</label><input id="nRel" value="operating status"></div>
+<div><label>Effective date</label><input id="nDate" type="date" value="2026-12-13"></div></div>
+<button onclick="addFact()">Ingest fact (supersede)</button> <span id="added" class="mut"></span>
+</div>
+
+<div class="card"><h2>Benchmark — same corpus, same questions</h2>
+<p class="mut">143 dated finance facts · 63 entities · 143 questions (63 current @ 2025-06-01, 80 as-of). Reproduction harness in <code>benchmark/</code>.</p>
+<table><tr><th>System</th><th>Current</th><th>As-of</th><th>Stale answers</th></tr>
+<tr><td>Vector RAG (TF-IDF)</td><td>57.1%</td><td>6.3%</td><td>70.6%</td></tr>
+<tr><td>Entity+date-filtered ablation*</td><td>100%</td><td>100%</td><td>0%</td></tr>
+<tr><td><b>SelfGraph supersede</b></td><td><b>100%</b></td><td><b>100%</b></td><td><b>0%</b></td></tr></table>
+<p class="mut"><b>Honest limitations:</b> baseline is TF-IDF, not sentence embeddings yet; passages are templated summaries of public record; SelfGraph ingests structured facts (extraction is not benchmarked); corpus is curated, snapshot 2025-06-01. *The ablation shows hand-built temporal logic can match — SelfGraph gives you that semantics natively instead of rebuilding it per app. No scores were tuned or gamed; failures are in <code>benchmark/results.json</code>.</p>
+</div>
+<p class="mut">Open source (MIT) · Data: curated public-record summaries · Not financial advice. A fact being “current” here means latest in this corpus, not verified live on-chain.</p>
+</div>
+<script src="data.js"></script>
+<script>
+let facts=[...window.CORPUS];
+const ents=[...new Set(facts.map(f=>f.entity))].sort();
+document.getElementById('ents').innerHTML=ents.map(e=>`<option value="${e}">`).join('');
+document.getElementById('quick').innerHTML=['FTX exchange','Terra (LUNA)','Starbucks','Ethereum','Silicon Valley Bank'].filter(e=>ents.includes(e)).map(e=>`<span class="pill" onclick="document.getElementById('q').value='${e}';run()">${e}</span>`).join('');
+function hist(ent){return facts.filter(f=>f.entity.toLowerCase()===ent.toLowerCase()).sort((a,b)=>a.event_time.localeCompare(b.event_time))}
+function at(h,date){let cur=null;for(const f of h)if(f.event_time<=date)cur=f;return cur}
+function run(){
+ const ent=document.getElementById('q').value.trim(),date=document.getElementById('date').value||'2025-06-01';
+ const h=hist(ent),out=document.getElementById('out');
+ if(!h.length){out.innerHTML='<p class="warn">No facts for that entity in the corpus. Try FTX exchange, Terra (LUNA), Starbucks…</p>';return}
+ const rel=h[h.length-1].relation_label, hr=h.filter(f=>f.relation_label===rel);
+ const asof=at(hr,date), cur=hr[hr.length-1];
+ const stale=asof&&asof.value!==cur.value;
+ out.innerHTML=`<div class="grid"><div><label>As of ${date} — ${rel}</label><div class="answer">${asof?asof.value:'No fact yet'}</div><small>${asof?asof.passage:''}</small></div>
+ <div><label>Current (latest in corpus)</label><div class="answer">${cur.value}</div><small>since ${cur.event_time}</small></div></div>
+ ${stale?`<p class="warn">⚠ <b>Stale warning:</b> “${asof.value}” was superseded by “${cur.value}” on ${cur.event_time}. A RAG answer quoting the old passage today would be wrong.</p>`:`<p class="ok">✓ No supersession between ${date} and the latest fact.</p>`}
+ <h3>Timeline — ${ent}</h3><div class="tl">${hr.map((f,i)=>`<div class="${i<hr.length-1?'superseded':''}"><small>${f.event_time}</small><br><b>${f.value}</b> <small>(${f.relation_label})</small></div>`).join('')}</div>`;
+}
+function addFact(){
+ const e=nEnt.value.trim(),v=nVal.value.trim(),r=nRel.value.trim(),d=nDate.value;
+ if(!e||!v||!d)return;
+ facts.push({entity:e,relation_label:r,value:v,event_time:d,passage:`As of ${d}, the ${r} of ${e} was ${v}. (user-added)`});
+ if(!ents.includes(e)){ents.push(e);document.getElementById('ents').innerHTML=ents.sort().map(x=>`<option value="${x}">`).join('')}
+ document.getElementById('q').value=e;document.getElementById('date').value=d;
+ document.getElementById('added').textContent='Ingested. Previous value is now history.';run();
+}
+run();
+</script></body></html>
