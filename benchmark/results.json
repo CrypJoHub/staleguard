@@ -1,0 +1,129 @@
+{
+  "corpus": {
+    "entities": 63,
+    "facts": 143,
+    "questions": 143,
+    "snapshot": "2025-06-01"
+  },
+  "vector_rag_tfidf": {
+    "current": {
+      "n": 63,
+      "accuracy": 0.5714,
+      "stale_rate": 0.4127
+    },
+    "as_of": {
+      "n": 80,
+      "accuracy": 0.0625,
+      "stale_rate": 0.9375
+    },
+    "overall": {
+      "n": 143,
+      "accuracy": 0.2867,
+      "stale_rate": 0.7063
+    },
+    "latency_ms_per_q": 0.286,
+    "cost_per_q_usd": 0.0,
+    "failures_sample": [
+      {
+        "question": "As of 2022-10-26, what was the chief executive of X (formerly Twitter)?",
+        "expected": "Parag Agrawal",
+        "got": "Elon Musk",
+        "kind": "as_of"
+      },
+      {
+        "question": "As of 2023-06-04, what was the chief executive of X (formerly Twitter)?",
+        "expected": "Elon Musk",
+        "got": "Linda Yaccarino",
+        "kind": "as_of"
+      },
+      {
+        "question": "As of 2022-11-19, what was the chief executive of Disney?",
+        "expected": "Bob Chapek",
+        "got": "Bob Iger",
+        "kind": "as_of"
+      },
+      {
+        "question": "As of 1 June 2025, what was the chief executive of Starbucks?",
+        "expected": "Brian Niccol",
+        "got": "Howard Schultz",
+        "kind": "current"
+      },
+      {
+        "question": "As of 2022-04-03, what was the chief executive of Starbucks?",
+        "expected": "Kevin Johnson",
+        "got": "Howard Schultz",
+        "kind": "as_of"
+      },
+      {
+        "question": "As of 2023-03-19, what was the chief executive of Starbucks?",
+        "expected": "Howard Schultz",
+        "got": "Laxman Narasimhan",
+        "kind": "as_of"
+      },
+      {
+        "question": "As of 2024-09-08, what was the chief executive of Starbucks?",
+        "expected": "Laxman Narasimhan",
+        "got": "Brian Niccol",
+        "kind": "as_of"
+      },
+      {
+        "question": "As of 2021-07-04, what was the chief executive of Amazon?",
+        "expected": "Jeff Bezos",
+        "got": "Andy Jassy",
+        "kind": "as_of"
+      },
+      {
+        "question": "As of 1 June 2025, what was the chief executive of Microsoft?",
+        "expected": "Satya Nadella",
+        "got": "Steve Ballmer",
+        "kind": "current"
+      },
+      {
+        "question": "As of 2014-02-03, what was the chief executive of Microsoft?",
+        "expected": "Steve Ballmer",
+        "got": "Satya Nadella",
+        "kind": "as_of"
+      }
+    ]
+  },
+  "vector_rag_entity_date_filtered_ablation": {
+    "current": {
+      "n": 63,
+      "accuracy": 1.0,
+      "stale_rate": 0.0
+    },
+    "as_of": {
+      "n": 80,
+      "accuracy": 1.0,
+      "stale_rate": 0.0
+    },
+    "overall": {
+      "n": 143,
+      "accuracy": 1.0,
+      "stale_rate": 0.0
+    },
+    "latency_ms_per_q": 0.305,
+    "cost_per_q_usd": 0.0,
+    "failures_sample": []
+  },
+  "selfgraph_supersede": {
+    "current": {
+      "n": 63,
+      "accuracy": 1.0,
+      "stale_rate": 0.0
+    },
+    "as_of": {
+      "n": 80,
+      "accuracy": 1.0,
+      "stale_rate": 0.0
+    },
+    "overall": {
+      "n": 143,
+      "accuracy": 1.0,
+      "stale_rate": 0.0
+    },
+    "latency_ms_per_q": 68.512,
+    "cost_per_q_usd": 0.0,
+    "failures_sample": []
+  }
+}
