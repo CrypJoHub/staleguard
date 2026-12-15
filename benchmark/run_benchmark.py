@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Reproduce StaleGuard benchmark: TF-IDF vector RAG vs supersede semantics.
-Stdlib only. Usage: python3 run_benchmark.py  (reads ../data/*.jsonl)
+Stdlib only. Usage: make eval  (from repo root), or python3 run_benchmark.py.
+Reads the corpus/questions shipped beside this script in benchmark/;
+falls back to a sibling ../data/ folder if present.
 Supersede system mirrors SelfGraph max_count:1 + contradiction='supersede':
 current = latest event_time <= snapshot; as-of = latest event_time <= date.
 """
 import json, math, re, collections, pathlib
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-facts = [json.loads(l) for l in open(ROOT/"data/finance_corpus.jsonl")]
-qs = [json.loads(l) for l in open(ROOT/"data/questions.jsonl")]
+HERE = pathlib.Path(__file__).resolve().parent
+DATA = HERE if (HERE/"finance_corpus.jsonl").exists() else HERE.parent/"data"
+facts = [json.loads(l) for l in open(DATA/"finance_corpus.jsonl")]
+qs = [json.loads(l) for l in open(DATA/"questions.jsonl")]
 
 def toks(s): return re.findall(r"[a-z0-9]+", s.lower())
 df = collections.Counter()
